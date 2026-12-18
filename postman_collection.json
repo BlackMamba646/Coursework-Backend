@@ -1,26 +1,52 @@
 {
   "info": {
-    "name": "After School Lessons API (CST3144)",
+    "name": "After School Lessons API (CST3144 - M01033229)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Set the baseUrl variable to the render.com address (or http://localhost:3000). Copy a lesson _id from GET /lessons into the lessonId variable and a teacher _id from GET /teachers into teacherId."
+    "description": "REST API tests for the CST3144 coursework back-end on render.com.\nRun the requests in order (or use Run collection): GET /lessons saves the Maths lesson id into {{lessonId}} and GET /teachers saves a teacher id into {{teacherId}}, so nothing needs to be copied by hand."
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://M01033229-after-school.onrender.com"
+      "value": "https://m01033229-after-school.onrender.com"
     },
     {
       "key": "lessonId",
-      "value": "PASTE_A_LESSON_ID"
+      "value": ""
+    },
+    {
+      "key": "lessonSpace",
+      "value": ""
+    },
+    {
+      "key": "newSpace",
+      "value": ""
     },
     {
       "key": "teacherId",
-      "value": "PASTE_A_TEACHER_ID"
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "GET all lessons",
+      "name": "1. GET all lessons",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const lessons = pm.response.json();",
+              "pm.test(\"returns at least 10 lessons\", () => pm.expect(lessons.length).to.be.at.least(10));",
+              "pm.test(\"each lesson has topic, location, price and space\", () => lessons.forEach(l => pm.expect(l).to.include.keys(\"topic\", \"location\", \"price\", \"space\")));",
+              "const lesson = lessons.find(l => l.topic === \"Maths\") || lessons[0];",
+              "pm.collectionVariables.set(\"lessonId\", lesson._id);",
+              "pm.collectionVariables.set(\"lessonSpace\", lesson.space);",
+              "console.log(\"Using lesson\", lesson.topic, lesson._id, \"space\", lesson.space);"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -33,11 +59,121 @@
             "lessons"
           ]
         },
-        "description": "Returns all lessons as JSON"
+        "description": "Returns all lessons as JSON. Also saves the Maths lesson id and its spaces for the next requests."
       }
     },
     {
-      "name": "POST new order",
+      "name": "2. GET search (challenge)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const results = pm.response.json();",
+              "pm.test(\"every result contains 'hen'\", () => results.forEach(l => pm.expect((l.topic + \" \" + l.location + \" \" + l.price + \" \" + l.space).toLowerCase()).to.include(\"hen\")));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=hen",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "hen"
+            }
+          ]
+        },
+        "description": "Server-side search: returns lessons whose topic, location, price or space contains the text."
+      }
+    },
+    {
+      "name": "3. GET teachers (challenge)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const teachers = pm.response.json();",
+              "pm.test(\"teachers have first name, last name and lessons\", () => teachers.forEach(t => pm.expect(t).to.include.keys(\"firstName\", \"lastName\", \"lessonIDs\")));",
+              "pm.collectionVariables.set(\"teacherId\", teachers[0]._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/teachers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "teachers"
+          ]
+        },
+        "description": "All teachers. Saves the first teacher's id into {{teacherId}}."
+      }
+    },
+    {
+      "name": "4. GET lessons by teacher (challenge)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"returns at least one lesson\", () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/teachers/{{teacherId}}/lessons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "teachers",
+            "{{teacherId}}",
+            "lessons"
+          ]
+        },
+        "description": "Lessons taught by one teacher."
+      }
+    },
+    {
+      "name": "5. POST new order",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201 Created\", () => pm.response.to.have.status(201));",
+              "pm.test(\"returns the new order id\", () => pm.expect(pm.response.json().insertedId).to.be.a(\"string\"));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
         "header": [
@@ -55,10 +191,10 @@
             "orders"
           ]
         },
-        "description": "Saves a new order to the orders collection",
+        "description": "Saves a new order (1 space of the saved lesson) to the orders collection.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Jane Smith\",\n  \"phone\": \"07123456789\",\n  \"lessonIDs\": [\n    \"{{lessonId}}\"\n  ],\n  \"spaces\": 2,\n  \"lessons\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+          "raw": "{\n  \"name\": \"Postman Test\",\n  \"phone\": \"07111111111\",\n  \"lessonIDs\": [\n    \"{{lessonId}}\"\n  ],\n  \"spaces\": 1,\n  \"lessons\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 1\n    }\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -68,7 +204,29 @@
       }
     },
     {
-      "name": "PUT update lesson spaces",
+      "name": "6. PUT update lesson spaces",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const space = Number(pm.collectionVariables.get(\"lessonSpace\"));",
+              "pm.collectionVariables.set(\"newSpace\", Math.max(0, space - 1));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"space was set to the new value\", () => pm.expect(pm.response.json().lesson.space).to.eql(Number(pm.collectionVariables.get(\"newSpace\"))));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PUT",
         "header": [
@@ -87,10 +245,10 @@
             "{{lessonId}}"
           ]
         },
-        "description": "Sets the space attribute of a lesson to any value",
+        "description": "Sets the lesson's space to a new value (one less, because of the order above) - it SETS the value, not +/-.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"space\": 3\n}",
+          "raw": "{\n  \"space\": {{newSpace}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -100,7 +258,20 @@
       }
     },
     {
-      "name": "PUT update any lesson attribute",
+      "name": "7. PUT update any lesson attribute",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "const lesson = pm.response.json().lesson;",
+              "pm.test(\"location and price were updated\", () => { pm.expect(lesson.location).to.eql(\"Hendon\"); pm.expect(lesson.price).to.eql(100); });"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PUT",
         "header": [
@@ -119,10 +290,10 @@
             "{{lessonId}}"
           ]
         },
-        "description": "Any attribute(s) of a lesson can be updated",
+        "description": "Any attribute(s) of a lesson can be updated in one request.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"price\": 95,\n  \"location\": \"Hendon\"\n}",
+          "raw": "{\n  \"location\": \"Hendon\",\n  \"price\": 100\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -132,66 +303,19 @@
       }
     },
     {
-      "name": "GET search (challenge)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/search?q=a",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "search"
-          ],
-          "query": [
-            {
-              "key": "q",
-              "value": "a"
-            }
-          ]
-        },
-        "description": "Server-side search across topic, location, price and space"
-      }
-    },
-    {
-      "name": "GET teachers (challenge)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/teachers",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "teachers"
-          ]
-        },
-        "description": "All teachers"
-      }
-    },
-    {
-      "name": "GET lessons by teacher (challenge)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/teachers/{{teacherId}}/lessons",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "teachers",
-            "{{teacherId}}",
-            "lessons"
-          ]
-        },
-        "description": "Lessons taught by one teacher"
-      }
-    },
-    {
-      "name": "GET enrolment (challenge)",
+      "name": "8. GET enrolment (challenge)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"enrolment is at least 1 (the order above)\", () => pm.expect(pm.response.json().enrolment).to.be.at.least(1));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -205,11 +329,23 @@
             "{{lessonId}}"
           ]
         },
-        "description": "Number of spaces bought for a lesson across all orders"
+        "description": "Number of spaces bought for the lesson across all orders."
       }
     },
     {
-      "name": "GET lesson image",
+      "name": "9. GET lesson image",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"is an SVG image\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/svg+xml\"));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -223,11 +359,23 @@
             "maths.svg"
           ]
         },
-        "description": "Static file middleware returns the image"
+        "description": "Static file middleware returns the lesson image."
       }
     },
     {
-      "name": "GET missing image (error)",
+      "name": "10. GET missing image (error)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"returns an error message\", () => pm.expect(pm.response.json().error).to.include(\"Image not found\"));"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -241,7 +389,49 @@
             "does-not-exist.png"
           ]
         },
-        "description": "Static file middleware returns a 404 error message"
+        "description": "Static file middleware returns an error message when the image does not exist."
+      }
+    },
+    {
+      "name": "11. POST invalid order (validation)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "description": "Name must be letters only and phone numbers only - the server rejects this order.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Bob123\",\n  \"phone\": \"abc\",\n  \"lessonIDs\": [\n    \"{{lessonId}}\"\n  ],\n  \"spaces\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       }
     }
   ]
