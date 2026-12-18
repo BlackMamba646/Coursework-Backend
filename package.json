@@ -6,8 +6,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed": "node seed.js",
-    "export": "node export-collections.js"
+    "dev": "node --env-file=.env server.js",
+    "seed": "node --env-file-if-exists=.env seed.js",
+    "export": "node --env-file-if-exists=.env export-collections.js"
   },
   "engines": {
     "node": ">=18"

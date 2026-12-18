@@ -32,10 +32,10 @@ Express.js REST API running on Node.js. Data is stored in MongoDB Atlas and acce
 
 ```bash
 npm install
-# set the MongoDB Atlas connection string (never commit it)
-export MONGODB_URI="mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/"
+# put the MongoDB Atlas connection string in a .env file (git-ignored, never committed):
+#   MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/
 npm run seed     # loads 10 lessons and 5 teachers (wipes existing data)
-npm start        # http://localhost:3000/lessons
+npm run dev      # http://localhost:3000/lessons (npm start on render.com)
 npm run export   # writes every collection to ./exports/*.json
 ```
 
