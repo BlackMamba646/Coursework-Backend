@@ -42,7 +42,7 @@ npm run export   # writes every collection to ./exports/*.json
 ### Deploying on render.com
 
 New → Web Service → this repository. Build command `npm install`, start command `npm start`.
-Add the environment variable `MONGODB_URI`. Name the service `M00XXXXXX-after-school` (your student number).
+Add the environment variable `MONGODB_URI`. Name the service `M01033229-after-school` (your student number).
 In MongoDB Atlas → Network Access, allow `0.0.0.0/0` so render.com can connect.
 
 `postman_collection.json` contains Postman requests for every route.
