@@ -1,0 +1,248 @@
+{
+  "info": {
+    "name": "After School Lessons API (CST3144)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set the baseUrl variable to the render.com address (or http://localhost:3000). Copy a lesson _id from GET /lessons into the lessonId variable and a teacher _id from GET /teachers into teacherId."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://M00XXXXXX-after-school.onrender.com"
+    },
+    {
+      "key": "lessonId",
+      "value": "PASTE_A_LESSON_ID"
+    },
+    {
+      "key": "teacherId",
+      "value": "PASTE_A_TEACHER_ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET all lessons",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/lessons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lessons"
+          ]
+        },
+        "description": "Returns all lessons as JSON"
+      }
+    },
+    {
+      "name": "POST new order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "description": "Saves a new order to the orders collection",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Jane Smith\",\n  \"phone\": \"07123456789\",\n  \"lessonIDs\": [\n    \"{{lessonId}}\"\n  ],\n  \"spaces\": 2,\n  \"lessons\": [\n    {\n      \"lessonId\": \"{{lessonId}}\",\n      \"quantity\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PUT update lesson spaces",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/lessons/{{lessonId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lessons",
+            "{{lessonId}}"
+          ]
+        },
+        "description": "Sets the space attribute of a lesson to any value",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"space\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PUT update any lesson attribute",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/lessons/{{lessonId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "lessons",
+            "{{lessonId}}"
+          ]
+        },
+        "description": "Any attribute(s) of a lesson can be updated",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 95,\n  \"location\": \"Hendon\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET search (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/search?q=a",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "search"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "a"
+            }
+          ]
+        },
+        "description": "Server-side search across topic, location, price and space"
+      }
+    },
+    {
+      "name": "GET teachers (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/teachers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "teachers"
+          ]
+        },
+        "description": "All teachers"
+      }
+    },
+    {
+      "name": "GET lessons by teacher (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/teachers/{{teacherId}}/lessons",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "teachers",
+            "{{teacherId}}",
+            "lessons"
+          ]
+        },
+        "description": "Lessons taught by one teacher"
+      }
+    },
+    {
+      "name": "GET enrolment (challenge)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/enrolment/{{lessonId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "enrolment",
+            "{{lessonId}}"
+          ]
+        },
+        "description": "Number of spaces bought for a lesson across all orders"
+      }
+    },
+    {
+      "name": "GET lesson image",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/images/maths.svg",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "images",
+            "maths.svg"
+          ]
+        },
+        "description": "Static file middleware returns the image"
+      }
+    },
+    {
+      "name": "GET missing image (error)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/images/does-not-exist.png",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "images",
+            "does-not-exist.png"
+          ]
+        },
+        "description": "Static file middleware returns a 404 error message"
+      }
+    }
+  ]
+}
