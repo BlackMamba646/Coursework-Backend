@@ -4,7 +4,8 @@
 
 const fs = require("fs");
 const path = require("path");
-const { MongoClient, EJSON } = require("mongodb");
+const { MongoClient, BSON } = require("mongodb");
+const EJSON = BSON.EJSON;
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const DB_NAME = process.env.DB_NAME || "afterschool";
