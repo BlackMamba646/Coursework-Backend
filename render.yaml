@@ -1,0 +1,14 @@
+# render.com Blueprint: lets render create the web service from this repository.
+# MONGODB_URI is entered in the render dashboard (sync: false) so the password is never stored in GitHub.
+services:
+  - type: web
+    name: M01033229-after-school
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: DB_NAME
+        value: afterschool
